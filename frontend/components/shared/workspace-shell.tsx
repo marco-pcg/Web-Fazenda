@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SessionControls } from "@/features/auth/components/session-controls";
 import { ThemeToggle } from "./theme-toggle";
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
@@ -15,7 +16,10 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         <Link href="/" className="font-semibold">
           Web Fazenda
         </Link>
-        <ThemeToggle />
+        <div className="flex flex-wrap items-center gap-4">
+          <SessionControls />
+          <ThemeToggle />
+        </div>
       </header>
       <main
         id="conteudo"

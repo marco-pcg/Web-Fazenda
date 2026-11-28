@@ -1,17 +1,9 @@
-# Auth
+# Authentication
 
-Branch: `feat/frontend-auth`. Base: `feat/frontend-foundation`.
+See [authentication integration](../authentication.md) for setup, session behavior
+and verification. The original endpoint contract remains in `features/auth/definition.ts`.
 
-UI scaffolds only; no HTTP requests, authenticated session or persisted data.
-Inherited loading/error/template conventions live in `app/(workspace)/`.
-
-| Backend               | Next.js page     | Permission | DTO                |
-| --------------------- | ---------------- | ---------- | ------------------ |
-| `POST /auth/login`    | `/auth/login`    | `public`   | `LoginDto`         |
-| `POST /auth/registro` | `/auth/registro` | `public`   | `CreateUsuarioDto` |
-| `GET /auth/me`        | `/auth/me`       | `JWT`      | `—`                |
-
-`definition.ts` preserves the controller contract and DTO fields; `ResourceScreen`
-composes the shared primitives. The backend remains authoritative for all
-validation and permission checks. Mutations require an `onSubmit` handler in a
-future integration pass. No unsupported CRUD operations are added.
+Public pages: `/auth/login`, `/auth/registro`.
+Protected account page: `/auth/me`.
+Next route handlers: `/api/auth/login`, `/api/auth/registro`, `/api/auth/me`,
+`/api/auth/logout`. These proxy only auth operations, never arbitrary backend URLs.

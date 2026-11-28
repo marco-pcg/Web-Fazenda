@@ -1,5 +1,9 @@
 # Frontend scaffolding
 
+The auth resource is now integrated on `feat/frontend-auth-integration`; see
+[Authentication](authentication.md). The scaffold limitations below still apply
+to the other entities, not the integrated auth screens.
+
 This iteration provides components and App Router structure only. There are no
 HTTP calls, saved records, JWT persistence, or working login/logout yet. Pages are
 public scaffolds, not protected application routes. Backend guards remain the

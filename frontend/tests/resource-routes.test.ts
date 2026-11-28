@@ -27,7 +27,7 @@ describe("backend endpoint coverage", () => {
             join(
               process.cwd(),
               "app",
-              "(workspace)",
+              expected.key === "auth" ? "(public)" : "(workspace)",
               endpoint.route.slice(1),
               "page.tsx",
             ),
