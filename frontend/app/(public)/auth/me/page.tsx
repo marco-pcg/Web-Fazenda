@@ -1,6 +1,14 @@
+import { EmptyState } from "@/components/shared/content-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { requireUser } from "@/lib/auth/server";
 export default async function AccountPage() {
+  if (process.env.AUTH_REQUIRED !== "true")
+    return (
+      <EmptyState
+        title="Acesso livre ativado"
+        description="Você pode explorar a plataforma sem entrar em uma conta."
+      />
+    );
   const user = await requireUser();
   return (
     <section className="space-y-6">

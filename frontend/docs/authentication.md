@@ -2,6 +2,14 @@
 
 Branch: `feat/frontend-auth-integration`. No final visual design is introduced.
 
+## Temporary open access
+
+Authentication is optional by default (`AUTH_REQUIRED=false`). Workspace pages
+are public, root rendering skips backend session checks, and the account page
+shows an open-access state. Login/registration routes remain available. Set
+`AUTH_REQUIRED=true` in `.env.local` and restart Next.js to restore session guards.
+This switch does not bypass backend API permissions or invent an authenticated user.
+
 ## Run locally
 
 Start the Nest backend with its PostgreSQL/Redis services and a configured

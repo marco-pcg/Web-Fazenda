@@ -14,7 +14,8 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  const { user } = await getSession();
+  const { user } =
+    process.env.AUTH_REQUIRED === "true" ? await getSession() : { user: null };
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body className="bg-background text-foreground antialiased">

@@ -5,6 +5,6 @@ export default async function AuthenticatedLayout({
 }: {
   children: ReactNode;
 }) {
-  await requireUser();
+  if (process.env.AUTH_REQUIRED === "true") await requireUser();
   return children;
 }
