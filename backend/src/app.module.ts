@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { DesafiosOtimizacaoModule } from './desafios-otimizacao/desafios-otimizacao.module';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
@@ -19,6 +20,7 @@ import { MercadoModulo } from './mercado/mercado.module';
 
 @Module({
   imports: [
+    DesafiosOtimizacaoModule,
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
