@@ -48,3 +48,13 @@ npm run test:integration
 ```
 
 Os testes de integração com PostgreSQL usam `DB_*` do `.env` e exigem migrations aplicadas.
+
+### Processamento assíncrono de temporadas
+
+O avanço de temporada usa BullMQ e requer Redis (`REDIS_HOST`, `REDIS_PORT`).
+O worker ativa temporadas planejadas e, no encerramento, alimenta os rebanhos,
+registra as produções e o estoque, aplica o crescimento e avança para a próxima
+estação. O processamento usa uma transação e evita duplicar a produção da mesma
+combinação de rebanho/temporada. Falhas na fila restauram o status anterior.
+
+Para Redis local: `docker run --rm -p 6379:6379 redis:7-alpine`.
