@@ -48,3 +48,30 @@ npm run test:integration
 ```
 
 Os testes de integração com PostgreSQL usam `DB_*` do `.env` e exigem migrations aplicadas.
+
+### Processamento assíncrono de temporadas
+
+O avanço de temporada usa BullMQ e requer Redis (`REDIS_HOST`, `REDIS_PORT`).
+O worker ativa temporadas planejadas e, no encerramento, alimenta os rebanhos,
+registra as produções e o estoque, aplica o crescimento e avança para a próxima
+estação. O processamento usa uma transação e evita duplicar a produção da mesma
+combinação de rebanho/temporada. Falhas na fila restauram o status anterior.
+
+Para Redis local: `docker run --rm -p 6379:6379 redis:7-alpine`.
+
+### Planejamento de plantio (CQRS)
+
+Após executar as migrations, `POST /desafios-otimizacao/planos-plantio/talhoes/:talhaoId`
+calcula e salva uma recomendação para um talhão livre, respeitando estação, área,
+água disponível e a penalidade de rotação de 20%. O resultado escolhe uma cultura
+com a maior receita estimada; em empate, prefere menor consumo de água.
+`GET /desafios-otimizacao/planos-plantio/:id` recupera a recomendação salva, mesmo
+que os preços mudem depois. Nenhum desses endpoints cria plantio ou reserva água.
+
+As rotas exigem JWT e as permissões `fazendas:visualizar` e `plantios:listar`.
+Alunos acessam somente suas fazendas; professores, somente suas turmas.
+
+Validação: `npm test -- --runInBand` para testes unitários e `npm run test:integration`
+para os testes reais de PostgreSQL/Redis. Configure `DB_*`, `REDIS_HOST` e
+`REDIS_PORT` apontando para serviços de teste isolados. A suíte cria e remove seus
+próprios registros e aplica migrations; não use um banco de produção.

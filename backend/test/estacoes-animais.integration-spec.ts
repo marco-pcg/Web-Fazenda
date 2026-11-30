@@ -1,3 +1,6 @@
+import { Queue, QueueEvents, Worker } from 'bullmq';
+import { ProcessamentoTemporadaService } from '../src/estacoes-animais/queue/processamento-temporada.service';
+import { ProducoesRepository } from '../src/estacoes-animais/producoes/producoes.repository';
 import { ForbiddenException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -227,16 +230,51 @@ describeIntegration('Estacoes/Animais PostgreSQL integration', () => {
     await knex('temporadas')
       .where({ id: temporadaId })
       .update({ status: StatusTemporada.PROCESSANDO });
-    const producer = new TemporadaAvancoProducer(
-      temporadasService,
+    const connection = {
+      host: process.env.REDIS_HOST || '127.0.0.1',
+      port: Number(process.env.REDIS_PORT || 6379),
+    };
+    const queue = new Queue(`integration-${randomUUID()}`, { connection });
+    const events = new QueueEvents(queue.name, { connection });
+    const processamento = new ProcessamentoTemporadaService(
       temporadasRepository,
+      temporadasService,
+      estacoesRepository,
+      eventosRepository,
       eventosService,
+      rebanhosRepository,
+      alimentacoesRepository,
+      alimentacoesService,
+      especiesRepository,
+      new ProducoesRepository(),
+      fazendasAdapter,
+      estoqueAdapter,
     );
-    const result = await producer.enfileirar(
-      temporadaId,
-      StatusTemporada.ATIVA,
+    const worker = new Worker(
+      queue.name,
+      (job) =>
+        processamento.processar(
+          job.data.temporada_id,
+          job.data.status_anterior,
+        ),
+      { connection },
     );
-    expect(result).toBe(`provisorio-${temporadaId}`);
+    try {
+      await events.waitUntilReady();
+      const producer = new TemporadaAvancoProducer(queue, temporadasRepository);
+      const result = await producer.enfileirar(
+        temporadaId,
+        StatusTemporada.ATIVA,
+      );
+      const job = await queue.getJob(result);
+      expect(job).toBeDefined();
+      await job!.waitUntilFinished(events, 15000);
+    } finally {
+      await worker.close();
+      await queue.obliterate({ force: true });
+      await events.close();
+      await queue.close();
+    }
     const nextSeason = await knex('temporadas')
       .where({ turma_id: turmaId, status: StatusTemporada.ATIVA })
       .first();

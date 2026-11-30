@@ -1,4 +1,8 @@
 import { Module } from '@nestjs/common';
+import { BullModule } from '@nestjs/bullmq';
+import { ProcessamentoTemporadaService } from './queue/processamento-temporada.service';
+import { TemporadaAvancoProcessor } from './queue/temporada-avanco.processor';
+import { FILA_ESTACOES_ANIMAIS } from './queue/queue.constants';
 import { EspeciesController } from './especies/especies.controller';
 import { EspeciesRepository } from './especies/especies.repository';
 import { EspeciesService } from './especies/especies.service';
@@ -28,6 +32,18 @@ import { TemporadasRepository } from './temporadas/temporadas.repository';
 import { TemporadasService } from './temporadas/temporadas.service';
 
 @Module({
+  imports: [
+    BullModule.forRootAsync({
+      useFactory: () => ({
+        connection: {
+          host: process.env.REDIS_HOST || 'localhost',
+          port: Number(process.env.REDIS_PORT || 6379),
+          enableOfflineQueue: false,
+        },
+      }),
+    }),
+    BullModule.registerQueue({ name: FILA_ESTACOES_ANIMAIS }),
+  ],
   controllers: [
     EstacoesController,
     EspeciesController,
@@ -45,6 +61,8 @@ import { TemporadasService } from './temporadas/temporadas.service';
     AlimentacoesService,
     ProducoesService,
     TemporadaAvancoProducer,
+    ProcessamentoTemporadaService,
+    TemporadaAvancoProcessor,
 
     EstacoesRepository,
     TemporadasRepository,
