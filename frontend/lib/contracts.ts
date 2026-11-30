@@ -29,6 +29,7 @@ export type EndpointDefinition = {
   route: string;
   title: string;
   permission: string | null;
+  permissions?: string[];
   authenticated: boolean;
   body: FieldDefinition[];
   query: FieldDefinition[];

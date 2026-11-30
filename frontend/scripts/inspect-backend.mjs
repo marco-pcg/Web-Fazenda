@@ -267,9 +267,15 @@ for (const file of walk(path.join(root, "backend/src"))
               )?.initializer,
             )
           : undefined;
-      const permission = literal(
-        decorator(m, "RequirePermissions")?.arguments[0],
-      );
+      const permissionDecorator =
+        decorator(m, "RequirePermissions") ??
+        decorator(dec, "RequirePermissions");
+      const permissions = permissionDecorator
+        ? permissionDecorator.arguments
+            .map(literal)
+            .filter((value) => typeof value === "string")
+        : [];
+      const permission = permissions[0];
       let body = [],
         query = [],
         bodyDto,
@@ -318,6 +324,7 @@ for (const file of walk(path.join(root, "backend/src"))
         route: ui,
         title: title || `${method} ${apiPath}`,
         permission: permission || null,
+        ...(permissions.length > 1 ? { permissions } : {}),
         authenticated:
           !!decorator(dec, "UseGuards") || !!decorator(m, "UseGuards"),
         body,

@@ -5,6 +5,9 @@ import { WorkspaceShell } from "@/components/shared/workspace-shell";
 import { getSession } from "@/lib/auth/server";
 import "./globals.css";
 
+// Evaluate the optional auth guard per request, including after configuration changes.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: { default: "Web Fazenda", template: "%s | Web Fazenda" },
   description: "Plataforma de gestão acadêmica e agropecuária",
