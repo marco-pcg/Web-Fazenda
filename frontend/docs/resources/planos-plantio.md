@@ -1,7 +1,7 @@
 # Planos de plantio
 
-Branch: `feat/frontend-planos-plantio-integration`, based on the authentication
-branch after merging current `main`. Merge the authentication branch first.
+Integrated into `main` together with authentication. Original feature branch:
+`feat/frontend-planos-plantio-integration`.
 
 The home directory now links to `/desafios-otimizacao/planos-plantio`.
 The directory accepts a plot ID for generation or a saved plan ID for lookup.

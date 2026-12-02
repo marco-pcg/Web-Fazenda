@@ -50,6 +50,22 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("authentication routes", () => {
+  it("uses the browser-facing host when Next's internal URL uses localhost", async () => {
+    const response = await logout(
+      new Request("http://localhost:3001/api/auth/logout", {
+        method: "POST",
+        headers: { Host: "127.0.0.1:3001", Origin: "http://127.0.0.1:3001" },
+      }),
+    );
+    expect(response.status).toBe(200);
+    const foreign = await logout(
+      new Request("http://localhost:3001/api/auth/logout", {
+        method: "POST",
+        headers: { Host: "127.0.0.1:3001", Origin: "https://foreign.example" },
+      }),
+    );
+    expect(foreign.status).toBe(403);
+  });
   it("verifies login with the backend and stores the JWT only in an HttpOnly cookie", async () => {
     const token = jwt();
     fetchMock

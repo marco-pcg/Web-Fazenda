@@ -26,7 +26,12 @@ export function authJson(body: unknown, status = 200) {
   });
 }
 export function assertSameOrigin(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin)
+  // Next's internal URL can use localhost even when the browser addresses 127.0.0.1.
+  // Match the browser-facing Host, while still rejecting foreign origins.
+  const expected = new URL(request.url);
+  const host = request.headers.get("host");
+  if (host) expected.host = host;
+  if (request.headers.get("origin") !== expected.origin)
     throw new AuthError("Origem da solicitação inválida.", 403);
 }
 export async function readCredentials(request: Request, register = false) {

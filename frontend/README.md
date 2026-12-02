@@ -74,3 +74,7 @@ A fonte dos contratos está em `docs/backend-endpoints.json`.
 Consulte [configuração e fluxo de autenticação](docs/authentication.md).
 Configure `BACKEND_URL` no `.env.local` e execute o frontend na porta 3001
 quando o backend estiver na porta 3000.
+
+O build de produção usa Webpack (`next build --webpack`) para evitar a falha
+de permissões dos processos de CSS do Turbopack em ambientes restritos.
+Os checks de tipos, testes e otimização de produção continuam habilitados.
