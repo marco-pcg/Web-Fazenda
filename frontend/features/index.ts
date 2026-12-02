@@ -23,7 +23,10 @@ import { resource as talhoes } from "./talhoes/definition";
 import { resource as turmas } from "./turmas/definition";
 import { resource as usuarios } from "./usuarios/definition";
 
+import { resource as planosPlantio } from "./planos-plantio/definition";
+
 export const resources: ResourceDefinition[] = [
+  planosPlantio,
   saude,
   auth,
   colheitas,

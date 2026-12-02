@@ -1,5 +1,14 @@
 # Endpoint feature branches
 
+Current status: scaffolds are merged into main. Authentication integration is
+on `feat/frontend-auth-integration`, synced with current main. Planting-plan
+integration builds on it in `feat/frontend-planos-plantio-integration`; see
+[Planos de plantio](resources/planos-plantio.md). The inventory now covers all 85
+backend routes across 24 resources. The original scaffold branch list below is
+historical; most other entities still need live API integration.
+
+## Original scaffold branches
+
 All feature branches start at `feat/frontend-foundation` (`97f751c`).
 Merge the foundation first, then any desired resource branch. The independent
 resource branches do not depend on one another. `feat/frontend-endpoint-scaffolds`
