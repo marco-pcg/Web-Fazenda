@@ -68,3 +68,9 @@ credenciais do ambiente.
 A base de componentes usa shadcn/ui, ícones Lucide, Tailwind e next-themes.
 Consulte [a estrutura e os limites desta etapa](docs/frontend-foundation.md).
 A fonte dos contratos está em `docs/backend-endpoints.json`.
+
+## Autenticação
+
+Consulte [configuração e fluxo de autenticação](docs/authentication.md).
+Configure `BACKEND_URL` no `.env.local` e execute o frontend na porta 3001
+quando o backend estiver na porta 3000.

@@ -1,23 +1,12 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { ThemeProvider } from "next-themes";
 
-export type SessionUser = {
-  id: string;
-  email: string;
-  perfil: string;
-  permissoes: string[];
-};
+import type { SessionUser } from "@/lib/auth/types";
+export type { SessionUser } from "@/lib/auth/types";
 type AppContextValue = {
   user: SessionUser | null;
-  setUser: (user: SessionUser | null) => void;
   can: (permission: string) => boolean;
 };
 const AppContext = createContext<AppContextValue | null>(null);
@@ -29,11 +18,10 @@ export function ContextProvider({
   children: ReactNode;
   initialUser?: SessionUser | null;
 }) {
-  const [user, setUser] = useState(initialUser);
+  const user = initialUser;
   const context = useMemo(
     () => ({
       user,
-      setUser,
       can: (permission: string) =>
         user?.permissoes.includes(permission) ?? false,
     }),

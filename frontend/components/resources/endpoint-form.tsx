@@ -16,6 +16,7 @@ export type EndpointFormProps = {
   destructive?: boolean;
   confirmation?: boolean;
   disabled?: boolean;
+  passwordAutoComplete?: "current-password" | "new-password";
 };
 export function EndpointForm({
   fields,
@@ -25,6 +26,7 @@ export function EndpointForm({
   destructive = false,
   confirmation = false,
   disabled = false,
+  passwordAutoComplete,
 }: EndpointFormProps) {
   const id = useId();
   const [pending, setPending] = useState(false);
@@ -117,7 +119,7 @@ export function EndpointForm({
                   step={field.step}
                   autoComplete={
                     field.kind === "password"
-                      ? "off"
+                      ? (passwordAutoComplete ?? "off")
                       : field.kind === "email"
                         ? "email"
                         : undefined
