@@ -1,7 +1,12 @@
 "use client";
 
-import { ErrorState } from "@/components/shared/content-state";
+import { ErrorState } from "@/components/shared/ErrorState";
 
-export default function ErrorBoundary({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <ErrorState message="Não foi possível carregar o conteúdo. Tente novamente." onRetry={reset} />;
+export default function ErroPage({ reset }: { reset: () => void }) {
+  return (
+    <ErrorState
+      mensagem="Algo deu errado ao carregar esta tela."
+      onTentarNovamente={reset}
+    />
+  );
 }
