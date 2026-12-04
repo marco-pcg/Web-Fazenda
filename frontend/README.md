@@ -1,80 +1,183 @@
 # Web Fazenda — frontend
 
-Interface em Next.js, React e TypeScript.
+Interface do Web Fazenda feita com Next.js (App Router), React, TypeScript,
+Tailwind, shadcn/ui, axios e sonner. Ela consome a API NestJS que está em
+`../backend`.
 
-## Desenvolvimento
+## Como rodar
 
-Use Node.js 24 (a versão usada no CI, definida em `.nvmrc`):
+Use Node.js 24 (a versão do CI, definida em `.nvmrc`).
+
+Suba o backend na porta **3000** (veja o README de `../backend`). Depois
+configure e suba o frontend na porta **3001**:
 
 ```sh
 cd frontend
-nvm use
+cp .env.example .env.local
 npm ci
 npm run dev
 ```
 
-Abra http://localhost:3000.
+Abra <http://localhost:3001> e entre com um usuário cadastrado na API.
+
+`.env.local` precisa de uma só variável:
+
+```sh
+NEXT_PUBLIC_API_URL=http://localhost:3000
+```
 
 ## Verificações
-
-Execute todas as verificações antes de enviar alterações:
 
 ```sh
 npm run check
 ```
 
-O comando executa, em ordem: ESLint sem avisos, geração dos tipos de rotas e
-checagem TypeScript, todos os testes com cobertura e build de produção.
-A primeira falha interrompe o comando com código de saída diferente de zero.
+Roda, em ordem: ESLint sem avisos, typecheck, testes com cobertura e build de
+produção. O CI (`.github/workflows/frontend-ci.yml`) roda os mesmos passos.
 
-Comandos individuais:
+| Comando                 | O que faz                           |
+| ----------------------- | ----------------------------------- |
+| `npm run dev`           | Servidor de desenvolvimento (3001)  |
+| `npm run lint`          | ESLint                              |
+| `npm run typecheck`     | Tipos das rotas e TypeScript        |
+| `npm test`              | Testes (Vitest + Testing Library)   |
+| `npm run test:watch`    | Testes em modo interativo           |
+| `npm run test:coverage` | Testes com cobertura em `coverage/` |
+| `npm run build`         | Build de produção                   |
 
-| Comando                 | Finalidade                                   |
-| ----------------------- | -------------------------------------------- |
-| `npm run lint`          | ESLint                                       |
-| `npm run typecheck`     | Tipos das rotas Next.js e TypeScript         |
-| `npm test`              | Todos os arquivos `*.test.ts` e `*.test.tsx` |
-| `npm run test:watch`    | Testes em modo interativo                    |
-| `npm run test:coverage` | Testes e relatórios em `coverage/`           |
-| `npm run build`         | Build de produção                            |
+No Windows, rode os testes a partir de um caminho que comece com `C:\`
+(maiúsculo). Se o terminal abrir em `c:\...` (o VS Code às vezes faz isso), o
+Vitest carrega o próprio módulo duas vezes e todos os testes falham com
+`Cannot read properties of undefined (reading 'config')` ou
+`Vitest failed to find the current suite`.
 
-Os testes usam Vitest, jsdom e React Testing Library. A configuração está em
-`vitest.config.mts`; `tests/setup.ts` registra os matchers de DOM e limpa a página
-entre os testes. A suíte verifica serialização dos formulários, confirmações, paginação,
-permissões de componentes e troca de tema. Não depende do backend.
-O relatório HTML pode ser aberto em `coverage/index.html` após rodar a cobertura.
+## Estrutura de pastas
 
-## GitHub Actions
+```text
+app/                     telas: só juntam componentes e hooks
+  login/page.tsx         tela de login (pública)
+  (app)/layout.tsx       ProtectedRoute + AppLayout para todas as telas internas
+  (app)/page.tsx         início com atalhos
+  (app)/especies/        tela modelo de CRUD
+components/
+  ui/                    shadcn (gerado pelo CLI, não editar à mão)
+  shared/                componentes genéricos: DataTable, FormModal, FilterBar...
+  auth/                  LoginForm
+  <entidade>/            o que é específico da entidade (colunas, filtros)
+services/<entidade>/     <entidade>.service.ts: única camada que chama a API
+data/
+  paginacao.ts           normalizarPagina: converte as listas da API para um formato só
+  formulario.ts          tipos de campo e validação dos formulários
+  <entidade>/            tipos da tela e mapeadores API <-> tela
+lib/api/
+  client.ts              axios com baseURL, token e tratamento do 401
+  erros.ts               traduzirErro: status da API -> mensagem para a tela
+  token.ts               leitura e gravação do token no localStorage
+hooks/                   useAuth, useListaPaginada, useMutacao, useModal, useDebounce...
+contexts/                AuthContext (login global) e Providers
+layouts/                 AppLayout (Navbar + Sidebar)
+routes/
+  menu.ts                itens do menu lateral
+  ProtectedRoute.tsx     sem login, volta para /login
+tests/                   testes do Vitest
+```
 
-O workflow `.github/workflows/frontend-ci.yml` executa as mesmas verificações
-em pushes e pull requests que alterem `frontend/` ou o próprio workflow.
-Ele usa Node.js 24, instalação reproduzível com `npm ci`, cache do npm,
-permissão de leitura e cancelamento de execuções anteriores da mesma branch/PR.
-Os passos separados mostram qual verificação falhou. Também há acionamento
-manual em **Actions → Frontend CI → Run workflow** após o workflow estar na
-branch padrão.
+### Regras de cada camada
 
-Para exigir sucesso antes do merge, configure o check **Frontend checks** nas
-regras de proteção da branch. O workflow precisa executar primeiro para que o
-check possa ser selecionado. Como há filtro por caminho, use essa exigência
-somente com uma regra que considere PRs sem alterações no frontend.
+- **components/** recebem dados e funções por props e **nunca** chamam a API.
+- **services/** é o único lugar que importa `api` de `lib/api/client`.
+- **data/** converte o formato da API (snake_case, números como texto) para o
+  formato da tela, e o contrário.
+- **app/** não tem chamada de API nem JSX grande: só usa hooks e componentes.
 
-O build usa `next/font/google` e precisa acessar o Google Fonts. Este workflow
-valida o frontend; deployment automático depende da escolha do provedor e das
-credenciais do ambiente.
+### Como funciona o login
 
-## Componentes e rotas
+1. `LoginForm` valida e-mail e senha e chama `entrar()` do `AuthContext`.
+2. `POST /auth/login` devolve o `access_token`, que fica salvo no `localStorage`.
+3. `GET /auth/me` busca o usuário. O `turma_id` vem do próprio token.
+4. Todas as requisições levam `Authorization: Bearer <token>` (interceptor do axios).
+5. Se a API responder 401, o token é apagado e o usuário volta para `/login`.
+6. `pode("permissao")` libera menu e botões. O perfil `admin` pode tudo.
 
-A base de componentes usa shadcn/ui, ícones Lucide, Tailwind e next-themes.
-Consulte [a estrutura e os limites desta etapa](docs/frontend-foundation.md).
-A fonte dos contratos está em `docs/backend-endpoints.json`.
+### Componentes genéricos
 
-## Autenticação
+| Componente                                 | Para que serve                                                 |
+| ------------------------------------------ | -------------------------------------------------------------- |
+| `DataTable`                                | Tabela com busca, filtros, ações, paginação e estados de tela  |
+| `FormModal`                                | Dialog de criar/editar montado a partir de uma lista de campos |
+| `FilterBar`                                | Filtros de texto, número e select                              |
+| `ConfirmDialog`                            | Confirmação antes de excluir ou desativar                      |
+| `SearchInput`                              | Busca com debounce de 400 ms                                   |
+| `StatusBadge`                              | Badge a partir de um mapa status -> texto/variante             |
+| `Pagination`                               | Anterior/próxima, "Página X de Y" e 10/20/50 por página        |
+| `LoadingState`, `EmptyState`, `ErrorState` | Carregando, lista vazia e erro                                 |
 
-Consulte [configuração e fluxo de autenticação](docs/authentication.md).
-Configure `BACKEND_URL` no `.env.local` e execute o frontend na porta 3001
-quando o backend estiver na porta 3000.
+## Como criar a tela de uma nova entidade
 
-O build de produção usa Webpack (`next build --webpack`) para evitar a falha
-de permissões dos processos de CSS do Turbopack em ambientes restritos.
-Os checks de tipos, testes e otimização de produção continuam habilitados.
+Use Espécies como modelo. Os exemplos abaixo usam uma entidade fictícia
+`talhoes`.
+
+### 1. Leia o backend
+
+Em `../backend/src/<modulo>`, veja:
+
+- o **controller**: rotas, métodos e `@RequirePermissions(...)`;
+- os **DTOs**: campos, obrigatórios e regras (`@Length`, `@Min`, `@Max`, `@IsEmail`...);
+- o **service/repository**: formato da resposta da lista (`{ data, meta }`,
+  `{ dados, total, page, limit }` ou `{ dados, total }`) e os erros lançados
+  (404, 409...).
+
+### 2. `data/talhoes/talhao.ts`
+
+Copie `data/especies/especie.ts` e ajuste:
+
+- `TalhaoApi`: o que a API envia;
+- `Talhao`: o que a tela usa;
+- `paraTalhao(api)`: API -> tela;
+- `paraTalhaoPayload(valores)`: formulário -> corpo do POST/PATCH;
+- `paraValoresTalhao(talhao)`: tela -> valores iniciais do formulário de edição;
+- `camposTalhao`: lista de `Campo` com as **mesmas regras do DTO**
+  (`obrigatorio`, `min`, `max`, `tipo: "email" | "uuid" | "numero" | "select"...`).
+
+### 3. `services/talhoes/talhoes.service.ts`
+
+Copie `services/especies/especies.service.ts`. Na listagem, sempre passe a
+resposta por `normalizarPagina(resposta.data, params.page, params.limit)` e
+converta os itens com o mapeador. Em criar e editar, devolva
+`{ status, dados }`: o `useMutacao` usa o status para mostrar
+"Criado com sucesso" (201) ou "Salvo" (200). Se a API tiver `DELETE`, crie
+`excluir(id)` do mesmo jeito.
+
+### 4. `components/talhoes/colunasTalhoes.tsx`
+
+Defina as colunas da `DataTable` (`{ chave, titulo, render?, ordenavel? }`), os
+filtros da `FilterBar` (os campos do `Query...Dto`) e, se houver status, o mapa
+do `StatusBadge`.
+
+### 5. `app/(app)/talhoes/page.tsx`
+
+Copie `app/(app)/especies/page.tsx` e troque os imports. A página só junta:
+
+- `useListaPaginada(talhoesService.listar)` para a tabela;
+- `useModal` para o formulário e para a confirmação;
+- `useMutacao` para salvar e excluir;
+- `PageHeader`, `DataTable`, `FilterBar`, `FormModal` e `ConfirmDialog`;
+- `pode("talhoes:criar")` etc. para mostrar ou esconder botões.
+
+### 6. `routes/menu.ts`
+
+Acrescente uma linha:
+
+```ts
+{ titulo: "Talhões", href: "/talhoes", icone: Map, permissao: "talhoes:listar", grupo: "Fazendas" },
+```
+
+O item só aparece para quem tem a permissão. Ele aparece também nos atalhos da
+tela inicial.
+
+### 7. Teste e confira
+
+- Rode `npm run check`.
+- Teste na tela: lista vazia, erro com a API desligada, criar com dados
+  inválidos (a validação deve bloquear antes do envio), nome repetido (409) e
+  usuário sem permissão (403).
