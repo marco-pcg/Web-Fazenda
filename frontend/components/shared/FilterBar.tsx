@@ -13,10 +13,12 @@ import type { Opcao } from "@/data/formulario";
 
 const TODOS = "__todos";
 
+const tiposFiltro = { texto: "text", numero: "number", data: "date", select: "text" };
+
 export type Filtro = {
   nome: string;
   rotulo: string;
-  tipo: "texto" | "select" | "numero";
+  tipo: "texto" | "select" | "numero" | "data";
   opcoes?: Opcao[];
   placeholder?: string;
 };
@@ -64,7 +66,7 @@ export function FilterBar({
             ) : (
               <Input
                 id={id}
-                type={filtro.tipo === "numero" ? "number" : "text"}
+                type={tiposFiltro[filtro.tipo]}
                 className="w-44"
                 placeholder={filtro.placeholder}
                 value={valor}
