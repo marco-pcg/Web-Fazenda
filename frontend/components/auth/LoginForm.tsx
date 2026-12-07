@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -76,6 +77,12 @@ export function LoginForm({ erro, enviando = false, onEntrar }: LoginFormProps) 
           <Button type="submit" disabled={enviando}>
             {enviando ? "Entrando..." : "Entrar"}
           </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            Não tem conta?{" "}
+            <Link href="/registro" className="text-primary underline-offset-4 hover:underline">
+              Criar conta
+            </Link>
+          </p>
         </form>
       </CardContent>
     </Card>
