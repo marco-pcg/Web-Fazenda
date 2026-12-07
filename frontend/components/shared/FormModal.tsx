@@ -30,6 +30,7 @@ type FormModalProps = {
   enviando?: boolean;
   erroApi?: ErroApi | null;
   textoSalvar?: string;
+  validar?: (valores: Valores) => ErrosFormulario;
   onSalvar: (valores: Valores) => void;
   onFechar: () => void;
 };
@@ -69,6 +70,7 @@ function Formulario({
   enviando = false,
   erroApi,
   textoSalvar = "Salvar",
+  validar,
   onSalvar,
   onFechar,
 }: FormularioProps) {
@@ -84,7 +86,10 @@ function Formulario({
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const novosErros = validarFormulario(campos, valores);
+    const novosErros = {
+      ...validar?.(valores),
+      ...validarFormulario(campos, valores),
+    };
     setErros(novosErros);
     if (Object.keys(novosErros).length > 0) return;
     onSalvar(valores);

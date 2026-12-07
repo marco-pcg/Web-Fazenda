@@ -1,4 +1,4 @@
-import type { Campo, Valores } from "@/data/formulario";
+import type { Campo, Opcao, Valores } from "@/data/formulario";
 
 export type AlunoTurmaApi = {
   id: string;
@@ -13,7 +13,7 @@ export type TurmaApi = {
   nome: string;
   ano: number | string;
   max_alunos?: number | string | null;
-  professor_id: string;
+  professor_id?: string;
   professor_nome?: string | null;
   professor_email?: string | null;
   alunos?: AlunoTurmaApi[];
@@ -58,7 +58,7 @@ export function paraTurma(api: TurmaApi): Turma {
     nome: api.nome,
     ano: Number(api.ano),
     maxAlunos: Number(api.max_alunos ?? 40),
-    professorId: api.professor_id,
+    professorId: api.professor_id ?? "",
     professorNome: api.professor_nome ?? "",
   };
 }
@@ -77,6 +77,13 @@ export function paraTurmaDetalhe(api: TurmaApi): TurmaDetalhe {
     alunos,
     totalAlunos: Number(api.total_alunos ?? alunos.length),
   };
+}
+
+export function opcoesTurma(turmas: Turma[]): Opcao[] {
+  return turmas.map((turma) => ({
+    valor: turma.id,
+    rotulo: `${turma.codigo} - ${turma.nome}`,
+  }));
 }
 
 export function paraTurmaPayload(valores: Valores): TurmaPayload {
