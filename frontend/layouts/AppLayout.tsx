@@ -14,21 +14,21 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const [menuAberto, setMenuAberto] = useState(false);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex h-screen flex-col overflow-hidden">
       <Navbar
         email={usuario?.email ?? ""}
         perfil={usuario?.perfil ?? ""}
         onSair={sair}
         onAbrirMenu={() => setMenuAberto(true)}
       />
-      <div className="flex flex-1">
+      <div className="flex min-h-0 flex-1">
         <Sidebar
           itens={itens}
           caminhoAtual={caminhoAtual}
           aberto={menuAberto}
           onFechar={() => setMenuAberto(false)}
         />
-        <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-6 overflow-y-auto p-4 md:p-6">
           {children}
         </main>
       </div>
