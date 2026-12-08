@@ -26,7 +26,7 @@ export class ProdutosServico {
   async criar(dto: CriarProdutoDto, usuario: UsuarioMercado) {
     this.exigirAdmin(usuario);
     try {
-      return this.produtosRepositorio.criar(dto);
+      return await this.produtosRepositorio.criar(dto);
     } catch (erro) {
       if (this.ehViolacaoDeUnicidade(erro)) {
         throw new ConflictException('Nome ou chave de estoque já cadastrados.');

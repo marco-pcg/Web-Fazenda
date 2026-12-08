@@ -123,7 +123,7 @@ export function DataTable<T extends { id: string }>({
 
     return (
       <Table>
-        <TableHeader>
+        <TableHeader className="sticky top-0 z-10 bg-card">
           <TableRow>
             {colunas.map((coluna) => (
               <TableHead key={coluna.chave}>
@@ -202,9 +202,9 @@ export function DataTable<T extends { id: string }>({
   }
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="flex min-h-64 flex-1 flex-col rounded-lg border bg-card">
       {(onBuscar || acoesTopo || filtros) && (
-        <div className="flex flex-col gap-4 border-b p-4">
+        <div className="flex shrink-0 flex-col gap-4 border-b p-4">
           {(onBuscar || acoesTopo) && (
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               {onBuscar && (
@@ -221,17 +221,21 @@ export function DataTable<T extends { id: string }>({
         </div>
       )}
 
-      {renderizarConteudo()}
+      <div className="min-h-0 flex-1 overflow-auto [&_[data-slot=table-container]]:overflow-visible">
+        {renderizarConteudo()}
+      </div>
 
       {!erro && total > 0 && (
-        <Pagination
-          pagina={pagina}
-          totalPaginas={paginas}
-          total={total}
-          limite={limite}
-          onMudarPagina={onMudarPagina}
-          onMudarLimite={onMudarLimite}
-        />
+        <div className="shrink-0">
+          <Pagination
+            pagina={pagina}
+            totalPaginas={paginas}
+            total={total}
+            limite={limite}
+            onMudarPagina={onMudarPagina}
+            onMudarLimite={onMudarLimite}
+          />
+        </div>
       )}
     </div>
   );

@@ -18,6 +18,14 @@ import {
   ShieldCheck,
   KeyRound,
   LayoutGrid,
+  Store,
+  Package,
+  TrendingUp,
+  Boxes,
+  ShoppingCart,
+  ArrowLeftRight,
+  Handshake,
+  ScrollText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -26,6 +34,7 @@ export type ItemMenu = {
   href: string;
   icone: LucideIcon;
   permissao?: string;
+  perfis?: string[];
   grupo: string;
 };
 
@@ -114,6 +123,63 @@ export const itensMenu: ItemMenu[] = [
     icone: Milk,
     permissao: "producoes:listar",
     grupo: "Animais",
+  },
+  {
+    titulo: "Mercado",
+    href: "/mercado",
+    icone: Store,
+    permissao: "mercado:consultar",
+    grupo: "Mercado",
+  },
+  {
+    titulo: "Produtos",
+    href: "/produtos",
+    icone: Package,
+    permissao: "produtos:gerenciar",
+    grupo: "Mercado",
+  },
+  {
+    titulo: "Cotações",
+    href: "/cotacoes",
+    icone: TrendingUp,
+    permissao: "mercado:consultar",
+    grupo: "Mercado",
+  },
+  {
+    titulo: "Estoque",
+    href: "/estoque",
+    icone: Boxes,
+    permissao: "mercado:consultar",
+    perfis: ["admin", "professor", "aluno"],
+    grupo: "Mercado",
+  },
+  {
+    titulo: "Ordens",
+    href: "/ordens",
+    icone: ShoppingCart,
+    permissao: "mercado:consultar",
+    grupo: "Mercado",
+  },
+  {
+    titulo: "Transações",
+    href: "/transacoes",
+    icone: ArrowLeftRight,
+    permissao: "mercado:consultar",
+    grupo: "Mercado",
+  },
+  {
+    titulo: "Vendas conjuntas",
+    href: "/vendas-conjuntas",
+    icone: Handshake,
+    permissao: "mercado:consultar",
+    grupo: "Cooperativa",
+  },
+  {
+    titulo: "Extrato",
+    href: "/extrato",
+    icone: ScrollText,
+    permissao: "mercado:consultar",
+    grupo: "Cooperativa",
   },
   {
     titulo: "Meu perfil",

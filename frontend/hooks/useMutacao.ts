@@ -4,7 +4,7 @@ import { traduzirErro, type ErroApi } from "@/lib/api/erros";
 
 export function useMutacao<A extends unknown[]>(
   acao: (...args: A) => Promise<{ status: number }>,
-  mensagemSucesso?: string,
+  mensagemSucesso?: string | false,
 ) {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<ErroApi | null>(null);
@@ -15,7 +15,7 @@ export function useMutacao<A extends unknown[]>(
     try {
       const resposta = await acao(...args);
       const padrao = resposta.status === 201 ? "Criado com sucesso" : "Salvo";
-      toast.success(mensagemSucesso ?? padrao);
+      if (mensagemSucesso !== false) toast.success(mensagemSucesso ?? padrao);
       return true;
     } catch (e) {
       const traduzido = traduzirErro(e);

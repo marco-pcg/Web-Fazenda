@@ -69,7 +69,7 @@ function ListaMenu({
 export function Sidebar({ itens, caminhoAtual, aberto, onFechar }: SidebarProps) {
   return (
     <>
-      <aside className="hidden w-60 shrink-0 border-r md:block">
+      <aside className="hidden w-60 shrink-0 overflow-y-auto border-r md:block">
         <ListaMenu itens={itens} caminhoAtual={caminhoAtual} />
       </aside>
 
